@@ -1,0 +1,25 @@
+{
+  "tooltip.workspace": "Workspace %1",
+  "tooltip.windows": {
+    "one": "%1 window",
+    "other": "%1 windows"
+  },
+  "tooltip.current": "(current)",
+  "tooltip.urgent": "(urgent)",
+  "tooltip.scratchpad": "Scratchpad",
+  "layout.dwindle": "Tiling",
+  "layout.scrolling": "Scrolling",
+  "layout.floating": "Floating",
+  "popup.title": "Workspaces",
+  "popup.layoutSection": "Active layout",
+  "popup.windowsSection": "Open windows",
+  "popup.noWindows": "No open windows",
+  "popup.untitled": "Untitled",
+  "popup.settingsSection": "Appearance",
+  "setting.showNumbers": "Show workspace numbers",
+  "setting.hideEmpty": "Hide empty workspaces",
+  "setting.dynamic": "Dynamic extra workspace",
+  "setting.showLayoutIcon": "Show layout glyph in pill",
+  "setting.styleTheme": "Theme accent",
+  "setting.styleText": "Bar text"
+}

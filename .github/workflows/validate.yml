@@ -1,0 +1,34 @@
+name: Validate Plugin
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate manifest.json and i18n JSON
+        run: |
+          jq -e '.schemaVersion == 1' manifest.json >/dev/null
+          for field in id name version kinds entryPoints; do
+            jq -e --arg f "$field" 'has($f)' manifest.json >/dev/null
+          done
+          id=$(jq -r '.id' manifest.json)
+          [[ "$id" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]]
+          [[ "$id" != *".."* ]]
+          [[ "$id" != omarchy.* ]]
+          jq -e '(.kinds | type) == "array" and (.kinds | index("bar-widget")) != null' manifest.json >/dev/null
+          ep=$(jq -r '.entryPoints.barWidget // empty' manifest.json)
+          [[ -n "$ep" && "$ep" != /* && "$ep" != *".."* && -f "$ep" ]]
+          for f in i18n/*.json; do
+            jq -e . "$f" >/dev/null
+          done
+
+      - name: Check for disallowed symlinks
+        run: |
+          link=$(find . -name .git -prune -o -type l -print -quit)
+          [[ -z "$link" ]]

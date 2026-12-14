@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "mush.workspaces",
   "name": "Ubuntu Workspaces",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "author": "mush",
   "license": "MIT",
   "description": "Ubuntu / GNOME dynamic pill-and-dots workspace indicator for Omarchy.",

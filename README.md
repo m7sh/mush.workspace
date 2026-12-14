@@ -8,17 +8,21 @@ A dynamic Ubuntu & GNOME-inspired pill-and-dots workspace indicator for the [Oma
 
 ## ✨ Features
 
-- **💫 Ubuntu / GNOME Aesthetic**: The focused workspace expands into a sleek rounded pill indicator, while inactive workspaces sit cleanly as minimal circular dots.
-- **⚡ Dynamic Workspace Scaling**: Emulates Ubuntu and GNOME dynamic workspaces by automatically maintaining an empty workspace ahead of your current windows without cluttering the bar with fixed, empty placeholders.
-- **🎨 Theme-Synced Accent**: Seamlessly inherits your active Omarchy theme's accent color (`Color.accent`), or can be customized to match the bar's foreground text or custom hex colors.
-- **🔄 Fluid Declarative Transitions**: Native cubic easing animations for pill expansion, dot scaling, opacity transitions, and color morphing.
-- **🧭 Horizontal & Vertical Bar Support**: Adapts automatically whether your Omarchy status bar is placed horizontally (top or bottom) or vertically (left or right).
-- **🖱️ Interactive Navigation**:
-  - **Left-Click** any dot or pill to instantly switch to that workspace.
-  - **Scroll Wheel** anywhere over the widget to cycle through previous and next workspaces.
-- **💬 Window Count Tooltips**: Hovering over any workspace displays its index and live window count (e.g. `Workspace 2 • 3 windows`).
-- **🔢 Optional Workspace Numbers**: Toggle workspace index labels (`0`–`9`) inside the active pill and dots.
-- **🚀 Zero Dependencies & Ultra Lightweight**: Pure declarative QML integrating directly with `Quickshell.Hyprland` with zero background polling loops or external daemons.
+- **💫 Ubuntu / GNOME Aesthetic**: The active workspace expands into a sleek rounded pill indicator, while inactive workspaces sit cleanly as minimal circular dots.
+- **🖥️ Per-Monitor Workspace Blocks**: Follows Omarchy's per-monitor workspace blocks (`1–10`, `11–20`, etc.) and guest workspaces, keeping each monitor's bar synced to its own active workspace.
+- **⚡ Dynamic & Hide-Empty Modes**: Maintains an empty workspace ahead of your open windows in dynamic mode, or hides empty dots completely with `hideEmptyWorkspaces`.
+- **🚨 Urgent & Scratchpad Indicators**: Highlights urgent workspaces with your theme's urgent color and shows an outlined dot whenever a Hyprland special/scratchpad workspace holds windows.
+- **🪟 Interactive Overview & Quick Settings Popup**: Right-click the widget to switch the active workspace layout (`Tiling`, `Scrolling`, `Floating`), jump directly to any open window, or toggle bar appearance options live.
+- **🎨 Theme-Synced Accent & Contrast**: Inherits your active Omarchy theme's accent (`Color.accent`) and urgent (`Color.urgent`) colors, automatically adapting pill text contrast for both light and dark themes.
+- **🔄 Omarchy-Native Motion & Scaling**: Uses `Style.duration()`, `Style.easeOut`, and `Style.spaceReal()` so toggling animations or changing display text size works out of the box.
+- **🧭 Horizontal & Vertical Bar Support**: Adapts automatically for `top`, `bottom`, `left`, and `right` bar placements.
+- **🖱️ Rich Pointer & Touchpad Navigation**:
+  - **Left-Click** any dot or pill to focus that workspace (or click the scratchpad dot to toggle your special workspace).
+  - **Middle-Click** any dot to silently move the focused window to that workspace.
+  - **Right-Click** anywhere on the widget to open the workspace overview & quick-settings popup.
+  - **Scroll Wheel / Touchpad** over the widget to step smoothly through visible workspaces.
+- **🌐 Localized Tooltips & Labels**: Uses `Commons.Translations` (`i18n/`) and `I18n.formatNumber` for language-aware window counts and labels.
+- **🚀 Zero External Dependencies**: Pure declarative QML + `Hyprland.dispatch` with zero background polling loops.
 
 ---
 
@@ -65,7 +69,7 @@ omarchy restart shell
 
 ## ⚙️ Configuration
 
-You can customize the widget in `~/.config/omarchy/shell.json` under the `mush.workspaces` entry:
+You can customize the widget via the right-click popup or in `~/.config/omarchy/shell.json` under the `mush.workspaces` entry:
 
 ```json
 {
@@ -77,7 +81,10 @@ You can customize the widget in `~/.config/omarchy/shell.json` under the `mush.w
   "pillWidth": 24,
   "spacing": 6,
   "showNumbers": false,
+  "showLayoutIcon": false,
+  "showSpecial": true,
   "hideEmptyWorkspaces": false,
+  "clickActiveToCycleLayout": false,
   "style": "theme"
 }
 ```
@@ -89,12 +96,15 @@ You can customize the widget in `~/.config/omarchy/shell.json` under the `mush.w
 | `dynamic` | Boolean | `true` | Enables dynamic workspace scaling (automatically creates/shows an empty next workspace). |
 | `minWorkspaces` | Number | `2` | Minimum number of workspace dots to display on the bar. |
 | `maxWorkspaces` | Number | `10` | Maximum number of workspace dots allowed. |
-| `dotSize` | Number | `7` | Diameter of inactive workspace dots (in pixels). |
-| `pillWidth` | Number | `24` | Width / length of the active workspace pill (in pixels). |
-| `spacing` | Number | `6` | Pixel spacing between adjacent workspace dots and the pill. |
-| `showNumbers` | Boolean | `false` | When `true`, displays workspace index numbers inside the dots and active pill. |
-| `hideEmptyWorkspaces` | Boolean | `false` | When `true`, hides workspace dots that contain no windows. Active workspaces across connected monitors and the focused workspace always stay visible. |
-| `style` | String | `"theme"` | Color style preset: `"theme"` (uses active theme accent), `"foreground"` / `"gnome"` / `"white"` (uses foreground text color). |
+| `dotSize` | Number | `7` | Base diameter of inactive workspace dots (scaled with display text size). |
+| `pillWidth` | Number | `24` | Base length of the active workspace pill (scaled with display text size). |
+| `spacing` | Number | `6` | Base spacing between adjacent workspace dots and the pill. |
+| `showNumbers` | Boolean | `false` | When `true`, displays workspace slot numbers inside the dots and active pill. |
+| `showLayoutIcon` | Boolean | `false` | When `true`, displays the active workspace's layout glyph (tiling, scrolling, or floating) inside the active pill. |
+| `showSpecial` | Boolean | `true` | When `true`, shows an outlined dot whenever a Hyprland special/scratchpad workspace has windows. |
+| `hideEmptyWorkspaces` | Boolean | `false` | When `true`, hides empty workspace dots while keeping active, occupied, and urgent workspaces visible. |
+| `clickActiveToCycleLayout` | Boolean | `false` | When `true`, left-clicking the already-active pill cycles the workspace layout mode. |
+| `style` | String | `"theme"` | Color style preset: `"theme"` (uses active theme accent), `"foreground"` / `"gnome"` / `"white"` (uses bar foreground text color). |
 | `activeColor` | String | `""` | Custom color override for the active pill (e.g. `"#a855f7"`, `"accent"`, `"foreground"`, or `"white"`). |
 
 ---
@@ -104,15 +114,29 @@ You can customize the widget in `~/.config/omarchy/shell.json` under the `mush.w
 | Action | Control |
 | :--- | :--- |
 | **Switch Workspace** | Left-Click on any workspace dot or pill |
-| **Previous Workspace** | Scroll Wheel Up / Left |
-| **Next Workspace** | Scroll Wheel Down / Right |
-| **Inspect Windows** | Hover over any dot/pill for window count tooltip |
+| **Toggle Scratchpad** | Left-Click on the outlined scratchpad dot |
+| **Move Focused Window** | Middle-Click on any workspace dot or pill |
+| **Workspace Popup & Settings** | Right-Click anywhere on the widget |
+| **Previous / Next Workspace** | Scroll Wheel / Touchpad swipe over the widget |
+| **Inspect Windows & Layout** | Hover over any dot/pill for window count & layout tooltip |
+
+---
+
+## 🔄 Updating
+
+If you installed via `omarchy plugin add` or cloned into `~/.config/omarchy/plugins/mush.workspaces`:
+
+```bash
+omarchy plugin update mush.workspaces
+```
+
+This pulls the latest changes, shows the diff, validates the manifest, and reloads the shell plugin automatically.
 
 ---
 
 ## 🗑️ Removal
 
-To disable the widget:
+To disable the widget (restores `omarchy.workspaces`):
 
 ```bash
 omarchy plugin disable mush.workspaces
