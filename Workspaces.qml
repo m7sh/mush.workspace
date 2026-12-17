@@ -229,25 +229,29 @@ BarWidget {
   }
 
   function focusWorkspace(id) {
-    if (Model.blockOf(id, root.slots) === root.block && root.monitorName !== "") {
-      Hyprland.dispatch("o.workspaces.focus(" + Model.slotOf(id, root.slots) + ", \"" + root.monitorName + "\")")
+    const wsId = parseInt(id, 10)
+    if (!isFinite(wsId) || wsId <= 0) return
+    if (Model.blockOf(wsId, root.slots) === root.block && root.monitorName !== "") {
+      Hyprland.dispatch("o.workspaces.focus(" + Model.slotOf(wsId, root.slots) + ", " + Model.luaQuote(root.monitorName) + ")")
     } else {
-      Hyprland.dispatch("hl.dsp.focus({ workspace = \"" + id + "\" })")
+      Hyprland.dispatch("hl.dsp.focus({ workspace = " + Model.luaQuote(String(wsId)) + " })")
     }
   }
 
   function moveFocusedWindowToWorkspace(id) {
-    if (Model.blockOf(id, root.slots) === root.block && root.monitorFocused) {
-      Hyprland.dispatch("o.workspaces.move_window(" + Model.slotOf(id, root.slots) + ", false)")
+    const wsId = parseInt(id, 10)
+    if (!isFinite(wsId) || wsId <= 0) return
+    if (Model.blockOf(wsId, root.slots) === root.block && root.monitorFocused) {
+      Hyprland.dispatch("o.workspaces.move_window(" + Model.slotOf(wsId, root.slots) + ", false)")
     } else {
-      Hyprland.dispatch("hl.dsp.window.move({ workspace = \"" + id + "\", follow = false })")
+      Hyprland.dispatch("hl.dsp.window.move({ workspace = " + Model.luaQuote(String(wsId)) + ", follow = false })")
     }
   }
 
   function focusWindow(address) {
     const addr = String(address || "").trim()
-    if (!addr) return
-    Hyprland.dispatch("hl.dsp.focus({ window = \"address:" + addr + "\" })")
+    if (!/^(?:0x)?[0-9a-fA-F]+$/.test(addr)) return
+    Hyprland.dispatch("hl.dsp.focus({ window = " + Model.luaQuote("address:" + addr) + " })")
   }
 
   function toggleSpecialWorkspace() {
@@ -258,7 +262,7 @@ BarWidget {
       else if (raw === "special") targetName = ""
     }
     if (targetName !== "") {
-      Hyprland.dispatch("hl.dsp.workspace.toggle_special(\"" + targetName + "\")")
+      Hyprland.dispatch("hl.dsp.workspace.toggle_special(" + Model.luaQuote(targetName) + ")")
     } else {
       Hyprland.dispatch("hl.dsp.workspace.toggle_special()")
     }
@@ -267,11 +271,12 @@ BarWidget {
   function cycleLayout(targetMode) {
     if (!root.bar) return
     let cmd = "omarchy-hyprland-workspace-layout-toggle"
-    if (targetMode && targetMode !== "") {
-      cmd += " " + Util.shellQuote(targetMode)
+    const mode = String(targetMode || "")
+    if (mode === "dwindle" || mode === "scrolling" || mode === "floating") {
+      cmd += " " + Util.shellQuote(mode)
     }
     if (root.monitor && !root.monitor.focused && root.monitorName !== "") {
-      cmd = "hyprctl dispatch " + Util.shellQuote("hl.dsp.focus({ monitor = \"" + root.monitorName + "\" })") + " >/dev/null && " + cmd
+      cmd = "hyprctl dispatch " + Util.shellQuote("hl.dsp.focus({ monitor = " + Model.luaQuote(root.monitorName) + " })") + " >/dev/null && " + cmd
     }
     root.bar.run(cmd)
   }

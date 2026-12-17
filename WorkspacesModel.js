@@ -62,6 +62,29 @@ function isSpecialWorkspace(ws) {
   return false
 }
 
+// Encode an arbitrary string as a double-quoted Lua string literal so
+// compositor-provided names cannot break out of quotes in Hyprland Lua expressions.
+function luaQuote(value) {
+  const s = String(value === undefined || value === null ? "" : value)
+  let out = "\""
+  for (let i = 0; i < s.length; i++) {
+    const ch = s.charAt(i)
+    const code = s.charCodeAt(i)
+    if (ch === "\\") out += "\\\\"
+    else if (ch === "\"") out += "\\\""
+    else if (code === 10) out += "\\n"
+    else if (code === 13) out += "\\r"
+    else if (code === 9) out += "\\t"
+    else if (code < 32 || code === 127) {
+      out += "\\" + ("000" + String(code)).slice(-3)
+    } else {
+      out += ch
+    }
+  }
+  out += "\""
+  return out
+}
+
 // Neutralize control characters and HTML-like markup before sending dynamic
 // window titles or workspace names into shared tooltip/notification sinks.
 function sanitizeText(value, maxLen) {
